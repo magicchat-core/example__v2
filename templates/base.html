@@ -99,8 +99,6 @@
       }
     </script>
 
-
-
     <!-- 
     To display the MagicChat chatbox on **all pages**, 
     you can combine both `setUp` and `initialize` into a single <script> block.
@@ -117,71 +115,72 @@
 
     <script src="https://cdn.socket.io/4.1.2/socket.io.min.js"></script>
 
-    <script src="https://magicchat-core.github.io/prod-ssc-client-cdns/bundle.js"></script>
+    <!-- <script src="https://magicchat-core.github.io/dev-ssc-client-cdns/bundle.js"></script> -->
 
 
-<script>
-  async function getUserUuidData() {
-    const token = localStorage.getItem("token");
-if (!token) {
-  const path = window.location.pathname;
+    <script src="{{ url_for('static', filename='js/node_modules/chathead-consumer-client/dist/bundle.js') }}"></script>
 
-  // allow signup and login pages without token
-  if (path === "/signup" || path === "/login") {
-    return null;
-  }
+    <script>
+      async function getUserUuidData() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          const path = window.location.pathname;
 
-  // redirect for all other paths
-  alert("Failed to load profile. Please login again.");
-  window.location.href = "/login";
-  return null;
-}
+          // allow signup and login pages without token
+          if (path === "/signup" || path === "/login") {
+            return null;
+          }
 
-
-    try {
-      const response = await fetch("/api/profile", {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        return await response.json();
-      } else {
-        localStorage.removeItem("token");
-        if (window.location.pathname !== "/login") {
-          alert("Session expired. Please login again.");
+          // redirect for all other paths
+          alert("Failed to load profile. Please login again.");
           window.location.href = "/login";
+          return null;
         }
-        return null;
+
+        try {
+          const response = await fetch("/api/profile", {
+            method: "GET",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            return await response.json();
+          } else {
+            localStorage.removeItem("token");
+            if (window.location.pathname !== "/login") {
+              alert("Session expired. Please login again.");
+              window.location.href = "/login";
+            }
+            return null;
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          return null;
+        }
       }
-    } catch (error) {
-      console.error("Error:", error);
-      return null;
-    }
-  }
 
-  // Store the promise globally
-  window.profileDataPromise = getUserUuidData();
-</script>
-
+      // Store the promise globally
+      window.profileDataPromise = getUserUuidData();
+    </script>
 
 <script>
   document.addEventListener("DOMContentLoaded", async () => {
-    const profileData = await window.profileDataPromise; // Change this line to match how your application retrieves profile data
+    const profileData = await window.profileDataPromise;
 
     if (!profileData) {
       await window.magicchat_io.setUp(
-        "V2_APP1",
-        "bWFnaWNjaGF0X19TRVBSQVRPUl9fVjJfQVBQMQ=="
+        "{{ app_name }}",
+        "{{ api_key }}"
       );
     } else {
       await window.magicchat_io.initialize({
-        app_version: "V2",
+        app_version: "{{ app_version }}",
         uid: profileData.username,
       });
     }
   });
 </script>
+
 
   </body>
 </html>

@@ -6,8 +6,19 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
+from config import API_KEY, APP_NAME, APP_VERSION
+
 
 app = Flask(__name__)
+
+@app.context_processor
+def inject_config():
+    return dict(
+        api_key=API_KEY,
+        app_name=APP_NAME,
+        app_version=APP_VERSION
+    )
+
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///products.db'
 app.config['SECRET_KEY'] = 'mysecretkey'
 app.config['JWT_SECRET_KEY'] = 'myjwtsecretkey'
@@ -71,16 +82,16 @@ def api_signup():
 
 
     # ONBOARDING FOR V2 users
-    req_url = "https://auth.magicchat.io/prod/onboarding" 
+    req_url = "https://auth.addchat.tech/dev/onboarding" 
     headers = {
         "Accept": "*/*",
-        "X-API-Key": "bWFnaWNjaGF0X19TRVBSQVRPUl9fVjJfQVBQMQ==",
+        "X-API-Key": API_KEY,
         "Content-Type": "application/json",
     }
     payload = {
         "uid": new_user.username, #Any thing which is part of your datasets and is unique will be qualified `UID``.
-        "app_name": "V2_APP1",
-        "version":"V2"
+        "app_name":APP_NAME,
+        "version":APP_VERSION
     }
 
     response = requests.post(req_url, headers=headers, json=payload)
